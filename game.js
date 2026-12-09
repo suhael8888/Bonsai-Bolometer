@@ -1850,3 +1850,92 @@
 
   function updatePlaying(dt) {
     if (!level || level.ended) return;
+    level.elapsed += dt;
+
+    const prevSec = Math.ceil(level.timeRemaining);
+    level.timeRemaining = Math.max(0, level.timeRemaining - dt);
+    const currSec = Math.ceil(level.timeRemaining);
+    if (currSec !== prevSec) {
+      updateHUD();
+    }
+
+    const sensor = getSelectedSensor();
+    if (sensor) {
+      let rotDir = 0;
+      if (keysDown.has('KeyA') || keysDown.has('ArrowLeft')) rotDir -= 1;
+      if (keysDown.has('KeyD') || keysDown.has('ArrowRight')) rotDir += 1;
+      if (rotDir !== 0) {
+        sensor.angle += rotDir * 1.48 * dt;
+        sensor.aimedTouched = true;
+        updateTutorialBanner();
+      }
+    }
+
+    for (const s of level.sensors) {
+      if (s.cooldown > 0) s.cooldown = Math.max(0, s.cooldown - dt);
+      if (s.recoil > 0) s.recoil = Math.max(0, s.recoil - dt * 3.5);
+    }
+    for (const hs of level.heatSources) {
+      if (hs.pulse > 0) hs.pulse = Math.max(0, hs.pulse - dt * 2.2);
+      if (hs.discoverFlash > 0) hs.discoverFlash = Math.max(0, hs.discoverFlash - dt * 1.3);
+    }
+    for (const dv of level.diverters) {
+      if (dv.spinAnim > 0) dv.spinAnim = Math.max(0, dv.spinAnim - dt * 4.0);
+    }
+    for (const kn of level.branchKnots) {
+      if (kn.hitFlash > 0) kn.hitFlash = Math.max(0, kn.hitFlash - dt * 2.8);
+    }
+    for (const lf of level.harmlessLeaves) {
+      if (lf.swayFlash > 0) lf.swayFlash = Math.max(0, lf.swayFlash - dt * 2.4);
+    }
+    level.chutes.left.pulse = Math.max(0, level.chutes.left.pulse - dt * 2.5);
+    level.chutes.right.pulse = Math.max(0, level.chutes.right.pulse - dt * 2.5);
+
+    for (let i = level.activeBeams.length - 1; i >= 0; i--) {
+      level.activeBeams[i].life -= dt;
+      if (level.activeBeams[i].life <= 0) {
+        level.activeBeams.splice(i, 1);
+      }
+    }
+
+    for (let i = level.orbs.length - 1; i >= 0; i--) {
+      const orb = level.orbs[i];
+      const p0 = orb.waypoints[orb.segIndex];
+      const p1 = orb.waypoints[orb.segIndex + 1];
+      if (!p1) {
+        level.orbs.splice(i, 1);
+        continue;
+      }
+      const segLen = Math.max(1, dist(p0.x, p0.y, p1.x, p1.y));
+      orb.t += (orb.speed * dt) / segLen;
+
+      while (orb.t >= 1 && orb.segIndex < orb.waypoints.length - 1) {
+        orb.t -= 1;
+        orb.segIndex += 1;
+      }
+
+      if (orb.segIndex >= orb.waypoints.length - 1) {
+        const chute = orb.targetSide === 'LEFT' ? level.chutes.left : level.chutes.right;
+        if (chute.current < chute.target) {
+          chute.current = Math.min(chute.target, chute.current + orb.amount);
+          chute.pulse = 1;
+          sfx.chuteFill();
+          spawnParticles(chute.x, chute.y, orb.color, 16, 120, 0.55);
+          addFloatingText(chute.x, chute.y - 48, `+${orb.amount} ENERGY`, '#ffe082');
+        } else {
+          sfx.chuteOverflow();
+          spawnParticles(chute.x, chute.y - 20, '#cfd8dc', 10, 75, 0.45);
+          addFloatingText(chute.x, chute.y - 52, 'CHUTE FULL!', '#ff8c78');
+        }
+        level.orbs.splice(i, 1);
+        updateHUD();
+        updateTutorialBanner();
+      } else {
+        const a = orb.waypoints[orb.segIndex];
+        const b = orb.waypoints[orb.segIndex + 1];
+        orb.x = a.x + (b.x - a.x) * orb.t;
+        orb.y = a.y + (b.y - a.y) * orb.t;
+      }
+    }
+
+    for (let i = level.particles.length - 1; i >= 0; i--) {
