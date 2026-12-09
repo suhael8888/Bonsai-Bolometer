@@ -1321,3 +1321,91 @@
     let minT = 1600;
     let hitType = 'bound';
     let hitObj = null;
+
+    const bounds = [
+      { x1: ARENA.x, y1: ARENA.y, x2: ARENA.x + ARENA.w, y2: ARENA.y },
+      { x1: ARENA.x + ARENA.w, y1: ARENA.y, x2: ARENA.x + ARENA.w, y2: ARENA.y + ARENA.h },
+      { x1: ARENA.x + ARENA.w, y1: ARENA.y + ARENA.h, x2: ARENA.x, y2: ARENA.y + ARENA.h },
+      { x1: ARENA.x, y1: ARENA.y + ARENA.h, x2: ARENA.x, y2: ARENA.y },
+    ];
+    for (const seg of bounds) {
+      const t = raySegmentIntersect(ox, oy, dx, dy, seg.x1, seg.y1, seg.x2, seg.y2);
+      if (t !== null && t < minT) {
+        minT = t;
+        hitType = 'bound';
+        hitObj = null;
+      }
+    }
+
+    for (const ch of level.chambers) {
+      for (const w of ch.walls) {
+        const t = raySegmentIntersect(ox, oy, dx, dy, w.x1, w.y1, w.x2, w.y2);
+        if (t !== null && t < minT) {
+          minT = t;
+          hitType = 'wall';
+          hitObj = ch;
+        }
+      }
+    }
+
+    for (const knot of level.branchKnots) {
+      const t = rayCircleIntersect(ox, oy, dx, dy, knot.x, knot.y, knot.r);
+      if (t !== null && t < minT) {
+        minT = t;
+        hitType = 'knot';
+        hitObj = knot;
+      }
+    }
+
+    for (const hs of level.heatSources) {
+      const t = rayCircleIntersect(ox, oy, dx, dy, hs.x, hs.y, hs.r);
+      if (t !== null && t < minT) {
+        minT = t;
+        hitType = 'heat';
+        hitObj = hs;
+      }
+    }
+
+    const hitX = ox + dx * minT;
+    const hitY = oy + dy * minT;
+
+    const brushedLeaves = [];
+    for (const lf of level.harmlessLeaves) {
+      if (distPointToSegment(lf.x, lf.y, ox, oy, hitX, hitY) <= lf.r) {
+        brushedLeaves.push(lf);
+      }
+    }
+
+    return { ox, oy, hitX, hitY, dist: minT, hitType, hitObj, brushedLeaves };
+  }
+
+  // ==========================================================================
+  // LEVEL INITIALIZATION & STATE TRANSITIONS
+  // ==========================================================================
+  function loadLevel(idx) {
+    currentLevelIdx = clamp(idx, 0, LEVEL_DEFS.length - 1);
+    const def = LEVEL_DEFS[currentLevelIdx];
+
+    level = {
+      def,
+      id: def.id,
+      timeRemaining: def.timeLimit,
+      energySupply: def.energySupply,
+      maxEnergy: def.energySupply,
+      scanCost: def.scanCost,
+      harvestAmount: def.harvestAmount,
+      chutes: {
+        left: { ...def.chutes.left, current: 0, target: def.leftTarget, pulse: 0 },
+        right: { ...def.chutes.right, current: 0, target: def.rightTarget, pulse: 0 },
+      },
+      decks: def.decks.map((d) => ({ ...d })),
+      chambers: def.chambers.map((c) => ({
+        ...c,
+        walls: c.walls.map((w) => ({ ...w })),
+      })),
+      sensors: def.sensors.map((s) => ({
+        ...s,
+        cooldown: 0,
+        recoil: 0,
+        aimedTouched: false,
+      })),
