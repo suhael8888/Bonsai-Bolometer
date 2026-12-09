@@ -2645,3 +2645,91 @@
       ctx.translate(lf.x, lf.y);
       ctx.rotate(lf.rot);
       ctx.fillStyle = lf.isSakura ? 'rgba(255, 168, 206, 0.65)' : 'rgba(118, 232, 166, 0.52)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lf.size * 1.4, lf.size * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawMenuGardenBackdrop() {
+    drawZenBackground();
+
+    ctx.save();
+    ctx.fillStyle = '#7e4f2b';
+    roundRectPath(140, 480, 1000, 90, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#3b2110';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    roundRectPath(440, 130, 400, 195, 16);
+    ctx.fillStyle = '#09121c';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(78, 240, 184, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    const sweepAngle = -Math.PI / 2 + Math.sin(menuTime * 0.9) * 0.48;
+    const bx = 640 + Math.cos(sweepAngle) * 320;
+    const by = 520 + Math.sin(sweepAngle) * 320;
+    ctx.strokeStyle = 'rgba(78, 240, 210, 0.35)';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(640, 520);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    drawBonsaiTree(240, 465, 1.35, false);
+    drawBonsaiTree(1040, 465, 1.35, true);
+    drawBonsaiTree(170, 230, 0.95, false);
+    drawBonsaiTree(1110, 230, 0.95, true);
+    ctx.restore();
+
+    drawAmbientLeaves();
+  }
+
+  function render() {
+    if (!level || gameState === STATES.MENU || gameState === STATES.HOW_TO || gameState === STATES.LEVEL_SELECT) {
+      drawMenuGardenBackdrop();
+      return;
+    }
+
+    drawZenBackground();
+    drawWoodenDeck();
+    drawConduits();
+    drawDarkChambers();
+    drawHeatSources();
+    drawChute(level.chutes.left, 'LEFT');
+    drawChute(level.chutes.right, 'RIGHT');
+    drawBranchKnots();
+    drawHarmlessLeaves();
+    for (const bt of level.bonsaiTrees) {
+      drawBonsaiTree(bt.x, bt.y, bt.scale, bt.flip);
+    }
+    drawDiverters();
+    drawSensors();
+    drawActiveBeams();
+    drawOrbsAndParticles();
+    drawAmbientLeaves();
+  }
+
+  // ==========================================================================
+  // INPUT HANDLING
+  // ==========================================================================
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = VIEW_W / rect.width;
+    const scaleY = VIEW_H / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY,
+    };
+  }
+
+  function findInteractiveAt(x, y) {
+    if (!level) return null;
+    for (const dv of level.diverters) {
+      if (dist(x, y, dv.x, dv.y) <= 30) {
+        return { type: 'diverter', obj: dv };
