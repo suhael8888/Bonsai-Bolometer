@@ -1498,3 +1498,91 @@
       btn.disabled = !unlocked;
       btn.textContent = unlocked ? `Play Level ${def.id}` : '🔒 Locked';
       btn.addEventListener('click', () => {
+        if (!unlocked) return;
+        sfx.click();
+        loadLevel(idx);
+      });
+
+      tile.appendChild(btn);
+      ui.levelCardsGrid.appendChild(tile);
+    });
+
+    ui.btnUnlockAll.classList.toggle('hidden', progress.unlockedLevel >= TOTAL_LEVELS);
+  }
+
+  function syncSoundButtons() {
+    const label = sfx.enabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    const shortLabel = sfx.enabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+    ui.btnMenuSound.textContent = label;
+    ui.btnPauseSound.textContent = label;
+    ui.hudSoundBtn.textContent = shortLabel;
+  }
+
+  function toggleSound() {
+    sfx.enabled = !sfx.enabled;
+    syncSoundButtons();
+    if (sfx.enabled) sfx.click();
+  }
+
+  // ==========================================================================
+  // HUD & TUTORIAL UPDATES
+  // ==========================================================================
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function updateHUD() {
+    if (!level) return;
+    ui.hudLevelTag.textContent = level.def.tag;
+    ui.hudLevelName.textContent = level.def.name;
+
+    const ePct = (level.energySupply / level.maxEnergy) * 100;
+    ui.hudEnergyText.textContent = `${level.energySupply} / ${level.maxEnergy}`;
+    ui.hudEnergyFill.style.width = `${clamp(ePct, 0, 100)}%`;
+
+    const lPct = (level.chutes.left.current / level.chutes.left.target) * 100;
+    ui.hudLeftText.textContent = `${level.chutes.left.current} / ${level.chutes.left.target}`;
+    ui.hudLeftFill.style.width = `${clamp(lPct, 0, 100)}%`;
+
+    const rPct = (level.chutes.right.current / level.chutes.right.target) * 100;
+    ui.hudRightText.textContent = `${level.chutes.right.current} / ${level.chutes.right.target}`;
+    ui.hudRightFill.style.width = `${clamp(rPct, 0, 100)}%`;
+
+    ui.hudTimer.textContent = formatTime(level.timeRemaining);
+    ui.hudTimerCard.classList.toggle('urgent', level.timeRemaining <= 20 && level.id >= 2);
+
+    const found = level.heatSources.filter((h) => h.discovered).length;
+    ui.hudSources.textContent = `${found} / ${level.heatSources.length}`;
+  }
+
+  function updateTutorialBanner() {
+    if (!level) return;
+    if (level.id === 1) {
+      ui.tutorialBadge.textContent = 'TUTORIAL';
+      const s = level.sensors[0];
+      const hs = level.heatSources[0];
+      const dv = level.diverters[0];
+      const dvMode = dv.modes[dv.modeIndex];
+      const leftDone = level.chutes.left.current >= level.chutes.left.target;
+      const rightDone = level.chutes.right.current >= level.chutes.right.target;
+
+      if (!level.selectedSensorId) {
+        ui.tutorialText.textContent = 'Step 1: Click the Bolometer sensor on the wooden terrace to select it.';
+      } else if (!hs.discovered) {
+        const targetAngle = Math.atan2(hs.y - s.y, hs.x - s.x);
+        const diff = Math.abs(Math.atan2(Math.sin(s.angle - targetAngle), Math.cos(s.angle - targetAngle)));
+        if (diff > 0.16) {
+          ui.tutorialText.textContent = 'Step 2: Drag with your mouse, scroll, or hold A / D to aim into the Dark Chamber.';
+        } else {
+          ui.tutorialText.textContent = 'Step 3: Aim locked! Press SPACEBAR to scan and reveal the hidden heat source!';
+        }
+      } else if (!leftDone && dvMode === 'LEFT') {
+        ui.tutorialText.textContent = 'Heat Source revealed! Press SPACEBAR once more to finish filling the Left Chute.';
+      } else if (leftDone && !rightDone && dvMode === 'LEFT') {
+        ui.tutorialText.textContent = 'Left Chute is full! Click the glowing Diverter Valve to switch flow to the Right Chute.';
+      } else if (!rightDone && dvMode === 'RIGHT') {
+        ui.tutorialText.textContent = 'Flow set to Right Chute! Press SPACEBAR to energize the Right Chute and complete the terrace.';
+      } else {
