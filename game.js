@@ -86,3 +86,91 @@
     goLeft: document.getElementById('go-left'),
     goRight: document.getElementById('go-right'),
     btnGoRetry: document.getElementById('btn-go-retry'),
+    btnGoMenu: document.getElementById('btn-go-menu'),
+  };
+
+  // ==========================================================================
+  // WEB AUDIO SOUND ENGINE
+  // ==========================================================================
+  class SoundEngine {
+    constructor() {
+      this.enabled = true;
+      this.ctx = null;
+    }
+
+    ensureContext() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    tone(freq, duration, type = 'sine', volume = 0.14, endFreq = null, delay = 0) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    click() {
+      this.tone(620, 0.07, 'triangle', 0.11, 440);
+    }
+
+    selectSensor() {
+      this.tone(520, 0.09, 'sine', 0.12, 740);
+    }
+
+    switchValve() {
+      this.tone(360, 0.06, 'square', 0.08, 480);
+      this.tone(680, 0.09, 'triangle', 0.1, 860, 0.04);
+    }
+
+    scanBeam() {
+      this.tone(240, 0.28, 'sawtooth', 0.06, 560);
+      this.tone(720, 0.24, 'sine', 0.08, 1080, 0.02);
+    }
+
+    discoverHeat() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => this.tone(n, 0.22, 'sine', 0.13, null, i * 0.06));
+    }
+
+    harvestHeat() {
+      this.tone(587.33, 0.16, 'triangle', 0.11, 880);
+    }
+
+    chuteFill() {
+      this.tone(660, 0.12, 'sine', 0.12, 990);
+      this.tone(990, 0.16, 'triangle', 0.09, 1320, 0.05);
+    }
+
+    chuteOverflow() {
+      this.tone(240, 0.14, 'triangle', 0.1, 160);
+    }
+
+    knotBlocked() {
+      this.tone(155, 0.16, 'sawtooth', 0.11, 78);
+      this.tone(110, 0.18, 'triangle', 0.12, 62, 0.03);
+    }
+
+    missChamber() {
+      this.tone(310, 0.12, 'sine', 0.07, 220);
