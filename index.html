@@ -181,3 +181,26 @@
 
     <!-- Victory / Level Complete Screen -->
     <section id="victory-screen" class="overlay-screen hidden">
+      <div class="modal-panel compact-panel">
+        <div class="status-pill victory-pill" id="victory-badge">CHAMBER BALANCED</div>
+        <h2 id="victory-title">Level Complete!</h2>
+        <div class="victory-stars" id="victory-stars">★★★</div>
+        <p class="panel-subtitle" id="victory-subtitle">All heat sources discovered and both chutes energized.</p>
+
+        <div class="summary-grid">
+          <div class="summary-row"><span>Heat Sources Detected</span><strong id="vic-sources">1 / 1</strong></div>
+          <div class="summary-row"><span>Energy Remaining</span><strong id="vic-energy">60</strong></div>
+          <div class="summary-row"><span>Time Remaining</span><strong id="vic-time">02:20</strong></div>
+          <div class="summary-row"><span>Chutes Balanced</span><strong id="vic-chutes">40 / 40</strong></div>
+        </div>
+
+        <div class="modal-stack">
+          <button id="btn-next-level" class="zen-btn primary-btn">➡ Next Level</button>
+          <button id="btn-vic-replay" class="zen-btn">↻ Replay Level</button>
+          <button id="btn-vic-menu" class="zen-btn">🏠 Main Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Screen -->
+    <section id="gameover-screen" class="overlay-screen hidden">
