@@ -2380,3 +2380,90 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(flip ? -scale : scale, scale);
+
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(3, 28, 34, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2f4d57';
+    roundRectPath(-28, 8, 56, 20, 6);
+    ctx.fill();
+    ctx.strokeStyle = '#6ba3b5';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.strokeStyle = '#5c3822';
+    ctx.lineWidth = 11;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.bezierCurveTo(-18, -8, 22, -24, -4, -44);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#825233';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-2, 8);
+    ctx.bezierCurveTo(-16, -8, 19, -24, -4, -42);
+    ctx.stroke();
+
+    const sway = Math.sin(menuTime * 1.8 + x * 0.02) * 2.5;
+    const clouds = [
+      { cx: -22 + sway, cy: -34, r: 22, c: '#298055' },
+      { cx: 18 + sway, cy: -26, r: 19, c: '#2d8f5d' },
+      { cx: -2 + sway, cy: -50, r: 25, c: '#3eb574' },
+      { cx: -6 + sway, cy: -56, r: 14, c: '#74e69a' },
+    ];
+    for (const cl of clouds) {
+      ctx.fillStyle = cl.c;
+      ctx.beginPath();
+      ctx.arc(cl.cx, cl.cy, cl.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawDiverters() {
+    for (const dv of level.diverters) {
+      const mode = dv.modes[dv.modeIndex];
+      const hovered = hoverTarget && hoverTarget.type === 'diverter' && hoverTarget.obj.id === dv.id;
+
+      ctx.save();
+      ctx.translate(dv.x, dv.y);
+
+      if (hovered) {
+        ctx.strokeStyle = 'rgba(78, 240, 184, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 29, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#243c39';
+      ctx.beginPath();
+      ctx.arc(0, 0, 23, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#d4a359';
+      ctx.stroke();
+
+      ctx.fillStyle = mode === 'SPLIT' ? '#6befff' : mode === 'LEFT' ? '#ffbe55' : '#ff6f5e';
+      ctx.font = 'bold 14px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const glyph = mode === 'LEFT' ? '◀' : mode === 'RIGHT' ? '▶' : '◀▶';
+      ctx.fillText(glyph, 0, 1);
+
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#dffcf0';
+      ctx.font = 'bold 10px "Segoe UI", sans-serif';
+      ctx.fillText(`VALVE: ${mode}`, 0, 36);
+      ctx.restore();
+    }
+  }
+
+  function drawSensors() {
+    for (const s of level.sensors) {
+      const isSelected = level.selectedSensorId === s.id;
+      const hovered = hoverTarget && hoverTarget.type === 'sensor' && hoverTarget.obj.id === s.id;
