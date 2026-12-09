@@ -350,3 +350,92 @@
       heatSources: [{ id: 'H1', x: 715, y: 235, r: 28, capacity: 120, diverterId: 'D1' }],
       diverters: [
         {
+          id: 'D1',
+          x: 640,
+          y: 425,
+          modes: ['LEFT', 'RIGHT'],
+          modeIndex: 0,
+          sourceWaypoints: [
+            { x: 715, y: 235 },
+            { x: 715, y: 385 },
+            { x: 640, y: 425 },
+          ],
+          paths: {
+            LEFT: [
+              { x: 640, y: 425 },
+              { x: 350, y: 425 },
+              { x: 215, y: 375 },
+              { x: 125, y: 375 },
+            ],
+            RIGHT: [
+              { x: 640, y: 425 },
+              { x: 930, y: 425 },
+              { x: 1065, y: 375 },
+              { x: 1155, y: 375 },
+            ],
+          },
+        },
+      ],
+      branchKnots: [{ x: 505, y: 395, r: 22 }],
+      harmlessLeaves: [
+        { x: 580, y: 405, r: 34, tone: 0 },
+        { x: 750, y: 405, r: 36, tone: 1 },
+        { x: 320, y: 210, r: 44, tone: 2 },
+        { x: 960, y: 215, r: 46, tone: 0 },
+      ],
+      bonsaiTrees: [
+        { x: 270, y: 225, scale: 1.05, flip: false },
+        { x: 1010, y: 230, scale: 1.0, flip: true },
+        { x: 260, y: 560, scale: 0.85, flip: false },
+        { x: 1020, y: 560, scale: 0.85, flip: true },
+      ],
+    },
+
+    // LEVEL 2: Dual Canopy Challenge
+    {
+      id: 2,
+      tag: 'LEVEL 2 / 10',
+      name: 'Dual Canopy Challenge',
+      tier: 'EASY',
+      timeLimit: 75,
+      energySupply: 120,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 60,
+      rightTarget: 60,
+      autoSelectFirstSensor: true,
+      hint: 'Aim both sensors around the dark branch knots to locate both hidden heat sources!',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 255, y: 400, w: 170, h: 205 },
+        { x: 855, y: 400, w: 170, h: 205 },
+        { x: 350, y: 425, w: 580, h: 96 },
+      ],
+      chambers: [
+        {
+          id: 'chamber-west',
+          x: 230,
+          y: 135,
+          w: 340,
+          h: 215,
+          label: 'WEST CHAMBER',
+          walls: [
+            { x1: 230, y1: 135, x2: 570, y2: 135 },
+            { x1: 230, y1: 135, x2: 230, y2: 350 },
+            { x1: 230, y1: 350, x2: 278, y2: 350 },
+            { x1: 522, y1: 350, x2: 570, y2: 350 },
+            { x1: 570, y1: 135, x2: 570, y2: 205 },
+            { x1: 570, y1: 285, x2: 570, y2: 350 },
+          ],
+          aperture: { x1: 278, x2: 522, y: 350 },
+        },
+        {
+          id: 'chamber-east',
+          x: 710,
+          y: 135,
+          w: 340,
+          h: 215,
