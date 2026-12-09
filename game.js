@@ -1586,3 +1586,91 @@
       } else if (!rightDone && dvMode === 'RIGHT') {
         ui.tutorialText.textContent = 'Flow set to Right Chute! Press SPACEBAR to energize the Right Chute and complete the terrace.';
       } else {
+        ui.tutorialText.textContent = 'Guide radiant energy into both Left and Right Output Chutes to finish!';
+      }
+    } else {
+      ui.tutorialBadge.textContent = `CHAMBER ${level.id}`;
+      ui.tutorialText.textContent = level.def.hint;
+    }
+  }
+
+  // ==========================================================================
+  // GAMEPLAY ACTIONS
+  // ==========================================================================
+  function getSelectedSensor() {
+    if (!level || !level.selectedSensorId) return null;
+    return level.sensors.find((s) => s.id === level.selectedSensorId) || null;
+  }
+
+  function spawnParticles(x, y, color, count = 12, speed = 110, life = 0.55) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = speed * (0.35 + Math.random() * 0.8);
+      level.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        size: 2.5 + Math.random() * 3.5,
+        color,
+        life,
+        maxLife: life,
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color = '#ffffff') {
+    level.floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      life: 1.15,
+      maxLife: 1.15,
+    });
+  }
+
+  function toggleDiverter(dv) {
+    dv.modeIndex = (dv.modeIndex + 1) % dv.modes.length;
+    dv.spinAnim = 1;
+    sfx.switchValve();
+    spawnParticles(dv.x, dv.y, '#4ef0b8', 10, 80, 0.45);
+    addFloatingText(dv.x, dv.y - 26, `FLOW: ${dv.modes[dv.modeIndex]}`, '#7df7d2');
+    updateTutorialBanner();
+  }
+
+  function launchEnergyOrb(heatSource, targetSide, amount) {
+    const dv = level.diverters.find((d) => d.id === heatSource.diverterId);
+    if (!dv) return;
+    const pathToValve = dv.sourceWaypoints;
+    const pathFromValve = dv.paths[targetSide];
+    const waypoints = [...pathToValve, ...pathFromValve.slice(1)];
+
+    level.orbs.push({
+      waypoints,
+      segIndex: 0,
+      t: 0,
+      speed: 450,
+      x: waypoints[0].x,
+      y: waypoints[0].y,
+      targetSide,
+      amount,
+      color: targetSide === 'LEFT' ? '#ffbe55' : '#ff6f5e',
+    });
+  }
+
+  function activateScan() {
+    if (gameState !== STATES.PLAYING || !level || level.ended) return;
+
+    const sensor = getSelectedSensor();
+    if (!sensor) {
+      sfx.missChamber();
+      addFloatingText(VIEW_W / 2, 505, 'SELECT A SENSOR FIRST!', '#ffd36b');
+      return;
+    }
+
+    if (sensor.cooldown > 0) return;
+
+    if (level.energySupply < level.scanCost) {
+      checkEndConditions();
+      return;
