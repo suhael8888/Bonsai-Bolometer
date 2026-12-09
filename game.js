@@ -2115,3 +2115,91 @@
           ctx.restore();
         }
       }
+    }
+  }
+
+  function drawChute(chute, side) {
+    const isLeft = side === 'LEFT';
+    const pct = clamp(chute.current / chute.target, 0, 1);
+    const done = chute.current >= chute.target;
+    const baseColor = isLeft ? '#ffb84d' : '#ff6e59';
+    const scale = 1 + chute.pulse * 0.08;
+
+    ctx.save();
+    ctx.translate(chute.x, chute.y);
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    roundRectPath(-42, -52, 84, 108, 16);
+    ctx.fill();
+
+    const metalGrad = ctx.createLinearGradient(-40, -54, 40, 52);
+    metalGrad.addColorStop(0, '#364d4b');
+    metalGrad.addColorStop(1, '#1a2b29');
+    ctx.fillStyle = metalGrad;
+    roundRectPath(-40, -54, 80, 104, 15);
+    ctx.fill();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = done ? '#4ef0b8' : baseColor;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0c1615';
+    roundRectPath(-24, -36, 48, 64, 9);
+    ctx.fill();
+
+    if (pct > 0) {
+      const fillH = 60 * pct;
+      const tankGrad = ctx.createLinearGradient(0, 26 - fillH, 0, 26);
+      tankGrad.addColorStop(0, '#fff0b3');
+      tankGrad.addColorStop(0.35, baseColor);
+      tankGrad.addColorStop(1, isLeft ? '#cc6600' : '#b82a20');
+      ctx.fillStyle = tankGrad;
+      roundRectPath(-21, 26 - fillH, 42, fillH, 6);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${chute.current}/${chute.target}`, 0, 42);
+
+    ctx.fillStyle = done ? '#74ffd2' : '#c6e5da';
+    ctx.font = 'bold 10px "Segoe UI", sans-serif';
+    ctx.fillText(done ? '✓ FULL' : chute.label, 0, -64);
+
+    ctx.restore();
+  }
+
+  function drawDarkChambers() {
+    for (const ch of level.chambers) {
+      ctx.save();
+      roundRectPath(ch.x, ch.y, ch.w, ch.h, 12);
+      const chGrad = ctx.createRadialGradient(
+        ch.x + ch.w / 2,
+        ch.y + ch.h / 2,
+        15,
+        ch.x + ch.w / 2,
+        ch.y + ch.h / 2,
+        Math.max(ch.w, ch.h) * 0.72
+      );
+      chGrad.addColorStop(0, '#070e17');
+      chGrad.addColorStop(1, '#0d1926');
+      ctx.fillStyle = chGrad;
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(72, 214, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = ch.x + 25; gx < ch.x + ch.w; gx += 32) {
+        ctx.beginPath();
+        ctx.moveTo(gx, ch.y);
+        ctx.lineTo(gx, ch.y + ch.h);
+        ctx.stroke();
+      }
+      for (let gy = ch.y + 25; gy < ch.y + ch.h; gy += 32) {
+        ctx.beginPath();
+        ctx.moveTo(ch.x, gy);
+        ctx.lineTo(ch.x + ch.w, gy);
+        ctx.stroke();
