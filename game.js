@@ -2821,3 +2821,91 @@
   });
 
   canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (gameState !== STATES.PLAYING || !level || level.ended) return;
+      e.preventDefault();
+      const sensor = getSelectedSensor();
+      if (!sensor) return;
+      sensor.angle += e.deltaY > 0 ? 0.05 : -0.05;
+      sensor.aimedTouched = true;
+      updateTutorialBanner();
+    },
+    { passive: false }
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      if (gameState === STATES.PLAYING) {
+        e.preventDefault();
+        if (!e.repeat) activateScan();
+      }
+      return;
+    }
+
+    if (e.code === 'KeyR' && !e.repeat) {
+      if (
+        gameState === STATES.PLAYING ||
+        gameState === STATES.PAUSED ||
+        gameState === STATES.VICTORY ||
+        gameState === STATES.GAME_OVER
+      ) {
+        sfx.click();
+        loadLevel(currentLevelIdx);
+      }
+      return;
+    }
+
+    if (e.code === 'Escape' && !e.repeat) {
+      if (gameState === STATES.PLAYING) {
+        sfx.click();
+        setGameState(STATES.PAUSED);
+      } else if (gameState === STATES.PAUSED) {
+        sfx.click();
+        setGameState(STATES.PLAYING);
+      } else if (gameState === STATES.HOW_TO || gameState === STATES.LEVEL_SELECT) {
+        sfx.click();
+        setGameState(STATES.MENU);
+      }
+      return;
+    }
+
+    keysDown.add(e.code);
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keysDown.delete(e.code);
+  });
+
+  // ==========================================================================
+  // UI BUTTON BINDINGS
+  // ==========================================================================
+  ui.btnPlay.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(0);
+  });
+
+  ui.btnLevels.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.LEVEL_SELECT);
+  });
+
+  ui.btnHowto.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.HOW_TO);
+  });
+
+  ui.btnUnlockAll.addEventListener('click', () => {
+    sfx.discoverHeat();
+    progress.unlockedLevel = TOTAL_LEVELS;
+    saveProgress();
+    refreshLevelSelectUI();
+  });
+
+  ui.btnMenuSound.addEventListener('click', toggleSound);
+  ui.btnPauseSound.addEventListener('click', toggleSound);
+  ui.hudSoundBtn.addEventListener('click', toggleSound);
+
+  ui.btnHowtoBack.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.MENU);
