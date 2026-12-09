@@ -968,3 +968,91 @@
           label: 'WEST SLIT',
           walls: [
             { x1: 230, y1: 125, x2: 560, y2: 125 },
+            { x1: 230, y1: 125, x2: 230, y2: 340 },
+            { x1: 560, y1: 125, x2: 560, y2: 340 },
+            { x1: 230, y1: 340, x2: 360, y2: 340 },
+            { x1: 455, y1: 340, x2: 560, y2: 340 },
+          ],
+          aperture: { x1: 360, x2: 455, y: 340 },
+        },
+        {
+          id: 'c8-e',
+          x: 720,
+          y: 125,
+          w: 330,
+          h: 215,
+          label: 'EAST SLIT',
+          walls: [
+            { x1: 720, y1: 125, x2: 1050, y2: 125 },
+            { x1: 720, y1: 125, x2: 720, y2: 340 },
+            { x1: 1050, y1: 125, x2: 1050, y2: 340 },
+            { x1: 720, y1: 340, x2: 825, y2: 340 },
+            { x1: 920, y1: 340, x2: 1050, y2: 340 },
+          ],
+          aperture: { x1: 825, x2: 920, y: 340 },
+        },
+      ],
+      sensors: [
+        { id: 'S1', label: 'West Sensor', x: 315, y: 555, angle: -Math.PI / 2 },
+        { id: 'S2', label: 'East Sensor', x: 965, y: 555, angle: -Math.PI / 2 },
+      ],
+      heatSources: [
+        { id: 'H1', x: 470, y: 190, r: 23, capacity: 80, diverterId: 'D1' },
+        { id: 'H2', x: 810, y: 190, r: 23, capacity: 100, diverterId: 'D2' },
+      ],
+      diverters: [
+        makeCrossDiverter('D1', 435, 445, ['LEFT', 'SPLIT', 'RIGHT'], 470, 190),
+        makeCrossDiverter('D2', 845, 445, ['RIGHT', 'SPLIT', 'LEFT'], 810, 190),
+      ],
+      branchKnots: [
+        { x: 315, y: 425, r: 25 },
+        { x: 465, y: 380, r: 22 },
+        { x: 335, y: 265, r: 22 },
+        { x: 965, y: 425, r: 25 },
+        { x: 815, y: 380, r: 22 },
+        { x: 945, y: 265, r: 22 },
+      ],
+      harmlessLeaves: [
+        { x: 640, y: 245, r: 44, tone: 2 },
+        { x: 640, y: 485, r: 35, tone: 0 },
+      ],
+      bonsaiTrees: [
+        { x: 168, y: 205, scale: 0.9, flip: false },
+        { x: 1112, y: 205, scale: 0.9, flip: true },
+        { x: 640, y: 585, scale: 0.85, flip: false },
+      ],
+    },
+
+    // LEVEL 9: Triple Prism Triad (3 Chambers + Asymmetric 100 / 80)
+    {
+      id: 9,
+      tag: 'LEVEL 9 / 10',
+      name: 'Triple Prism Triad',
+      tier: 'HARD',
+      timeLimit: 90,
+      energySupply: 160,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 100,
+      rightTarget: 80,
+      autoSelectFirstSensor: true,
+      hint: 'Navigate knot gauntlets in all 3 chambers to supply 100 Left / 80 Right!',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 225, y: 410, w: 830, h: 195 },
+      ],
+      chambers: [
+        {
+          id: 'c9-w',
+          x: 210,
+          y: 125,
+          w: 250,
+          h: 210,
+          label: 'WEST PRISM',
+          walls: [
+            { x1: 210, y1: 125, x2: 460, y2: 125 },
+            { x1: 210, y1: 125, x2: 210, y2: 335 },
