@@ -262,3 +262,91 @@
       y,
       modes,
       modeIndex: 0,
+      sourceWaypoints: [
+        { x: hx, y: hy },
+        { x: hx, y: Math.min(y - 35, hy + 150) },
+        { x, y },
+      ],
+      paths: {
+        LEFT:
+          x <= 640
+            ? [
+                { x, y },
+                { x: 240, y },
+                { x: 195, y: 375 },
+                { x: 125, y: 375 },
+              ]
+            : [
+                { x, y },
+                { x: 640, y: 500 },
+                { x: 300, y: 500 },
+                { x: 195, y: 375 },
+                { x: 125, y: 375 },
+              ],
+        RIGHT:
+          x >= 640
+            ? [
+                { x, y },
+                { x: 1040, y },
+                { x: 1085, y: 375 },
+                { x: 1155, y: 375 },
+              ]
+            : [
+                { x, y },
+                { x: 640, y: 500 },
+                { x: 980, y: 500 },
+                { x: 1085, y: 375 },
+                { x: 1155, y: 375 },
+              ],
+      },
+    };
+  }
+
+  // ==========================================================================
+  // 10 HANDCRAFTED LEVELS
+  // ==========================================================================
+  const LEVEL_DEFS = [
+    // LEVEL 1: Beginner Bonsai Terrace (Tutorial)
+    {
+      id: 1,
+      tag: 'LEVEL 1 / 10',
+      name: 'Beginner Bonsai Terrace',
+      tier: 'EASY',
+      timeLimit: 180,
+      energySupply: 100,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 40,
+      rightTarget: 40,
+      autoSelectFirstSensor: false,
+      hint: 'Learn aiming, scanning, and routing detected heat to both chutes.',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 545, y: 390, w: 190, h: 220 },
+      ],
+      chambers: [
+        {
+          id: 'c1',
+          x: 440,
+          y: 145,
+          w: 400,
+          h: 200,
+          label: 'ZEN DARK CHAMBER',
+          walls: [
+            { x1: 440, y1: 145, x2: 840, y2: 145 },
+            { x1: 440, y1: 145, x2: 440, y2: 345 },
+            { x1: 840, y1: 145, x2: 840, y2: 345 },
+            { x1: 440, y1: 345, x2: 495, y2: 345 },
+            { x1: 785, y1: 345, x2: 840, y2: 345 },
+          ],
+          aperture: { x1: 495, x2: 785, y: 345 },
+        },
+      ],
+      sensors: [{ id: 'S1', label: 'Bolometer A', x: 640, y: 555, angle: -Math.PI / 2 - 0.52 }],
+      heatSources: [{ id: 'H1', x: 715, y: 235, r: 28, capacity: 120, diverterId: 'D1' }],
+      diverters: [
+        {
