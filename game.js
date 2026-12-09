@@ -792,3 +792,91 @@
           label: 'CENTER',
           walls: [
             { x1: 515, y1: 130, x2: 765, y2: 130 },
+            { x1: 515, y1: 130, x2: 515, y2: 335 },
+            { x1: 765, y1: 130, x2: 765, y2: 335 },
+            { x1: 515, y1: 335, x2: 555, y2: 335 },
+            { x1: 725, y1: 335, x2: 765, y2: 335 },
+          ],
+          aperture: { x1: 555, x2: 725, y: 335 },
+        },
+        {
+          id: 'c6-e',
+          x: 820,
+          y: 130,
+          w: 250,
+          h: 205,
+          label: 'EAST',
+          walls: [
+            { x1: 820, y1: 130, x2: 1070, y2: 130 },
+            { x1: 820, y1: 130, x2: 820, y2: 335 },
+            { x1: 1070, y1: 130, x2: 1070, y2: 335 },
+            { x1: 820, y1: 335, x2: 860, y2: 335 },
+            { x1: 1030, y1: 335, x2: 1070, y2: 335 },
+          ],
+          aperture: { x1: 860, x2: 1030, y: 335 },
+        },
+      ],
+      sensors: [
+        { id: 'S1', label: 'West Sensor', x: 295, y: 555, angle: -Math.PI / 2 },
+        { id: 'S2', label: 'Center Sensor', x: 640, y: 560, angle: -Math.PI / 2 },
+        { id: 'S3', label: 'East Sensor', x: 985, y: 555, angle: -Math.PI / 2 },
+      ],
+      heatSources: [
+        { id: 'H1', x: 375, y: 200, r: 24, capacity: 60, diverterId: 'D1' },
+        { id: 'H2', x: 580, y: 195, r: 24, capacity: 60, diverterId: 'D2' },
+        { id: 'H3', x: 905, y: 200, r: 24, capacity: 60, diverterId: 'D3' },
+      ],
+      diverters: [
+        makeCrossDiverter('D1', 395, 445, ['LEFT', 'SPLIT', 'RIGHT'], 375, 200),
+        makeCrossDiverter('D2', 640, 445, ['SPLIT', 'LEFT', 'RIGHT'], 580, 195),
+        makeCrossDiverter('D3', 885, 445, ['RIGHT', 'SPLIT', 'LEFT'], 905, 200),
+      ],
+      branchKnots: [
+        { x: 295, y: 425, r: 23 },
+        { x: 640, y: 400, r: 22 },
+        { x: 985, y: 425, r: 23 },
+        { x: 270, y: 245, r: 20 },
+        { x: 705, y: 245, r: 20 },
+        { x: 1010, y: 245, r: 20 },
+      ],
+      harmlessLeaves: [
+        { x: 488, y: 220, r: 30, tone: 0 },
+        { x: 792, y: 220, r: 30, tone: 1 },
+      ],
+      bonsaiTrees: [
+        { x: 160, y: 205, scale: 0.85, flip: false },
+        { x: 1120, y: 205, scale: 0.85, flip: true },
+      ],
+    },
+
+    // LEVEL 7: Cross-Beam Dojo (X-Crossed Trajectories)
+    {
+      id: 7,
+      tag: 'LEVEL 7 / 10',
+      name: 'Cross-Beam Dojo',
+      tier: 'CHALLENGE',
+      timeLimit: 90,
+      energySupply: 140,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 80,
+      rightTarget: 80,
+      autoSelectFirstSensor: true,
+      hint: 'Cross your beams in an X! S1 on the right targets West Chamber; S2 targets East Chamber.',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 320, y: 410, w: 640, h: 195 },
+      ],
+      chambers: [
+        {
+          id: 'c7-w',
+          x: 230,
+          y: 130,
+          w: 320,
+          h: 205,
+          label: 'WEST DOJO',
+          walls: [
