@@ -1939,3 +1939,91 @@
     }
 
     for (let i = level.particles.length - 1; i >= 0; i--) {
+      const p = level.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life -= dt;
+      if (p.life <= 0) level.particles.splice(i, 1);
+    }
+
+    for (let i = level.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = level.floatingTexts[i];
+      ft.y -= 28 * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) level.floatingTexts.splice(i, 1);
+    }
+
+    checkEndConditions();
+  }
+
+  // ==========================================================================
+  // RENDERING
+  // ==========================================================================
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawZenBackground() {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+    bgGrad.addColorStop(0, '#132722');
+    bgGrad.addColorStop(0.5, '#19332b');
+    bgGrad.addColorStop(1, '#10221d');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+    roundRectPath(ARENA.x, ARENA.y, ARENA.w, ARENA.h, 24);
+    const sandGrad = ctx.createRadialGradient(640, 380, 60, 640, 380, 720);
+    sandGrad.addColorStop(0, '#27473c');
+    sandGrad.addColorStop(0.7, '#1d372e');
+    sandGrad.addColorStop(1, '#142822');
+    ctx.fillStyle = sandGrad;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(116, 214, 179, 0.24)';
+    ctx.stroke();
+
+    ctx.save();
+    roundRectPath(ARENA.x + 4, ARENA.y + 4, ARENA.w - 8, ARENA.h - 8, 20);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(180, 236, 214, 0.055)';
+    ctx.lineWidth = 2;
+    for (let y = ARENA.y + 24; y < ARENA.y + ARENA.h; y += 26) {
+      ctx.beginPath();
+      for (let x = ARENA.x; x <= ARENA.x + ARENA.w; x += 40) {
+        const wave = Math.sin(x * 0.015 + y * 0.05) * 6;
+        if (x === ARENA.x) ctx.moveTo(x, y + wave);
+        else ctx.lineTo(x, y + wave);
+      }
+      ctx.stroke();
+    }
+
+    const ponds = [
+      { x: 115, y: 145, r: 68 },
+      { x: 1165, y: 145, r: 68 },
+      { x: 115, y: 595, r: 64 },
+      { x: 1165, y: 595, r: 64 },
+    ];
+    for (const p of ponds) {
+      ctx.fillStyle = 'rgba(30, 108, 122, 0.34)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(102, 232, 224, 0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.68 + Math.sin(menuTime * 1.4 + p.x) * 0.05), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#3cb371';
+      ctx.beginPath();
+      ctx.arc(p.x + 16, p.y - 10, 12, 0.3, Math.PI * 2 - 0.25);
+      ctx.lineTo(p.x + 16, p.y - 10);
