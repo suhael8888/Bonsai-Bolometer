@@ -2292,3 +2292,91 @@
         ctx.strokeStyle = '#ffd54f';
         ctx.beginPath();
         ctx.arc(0, 0, hs.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#fff8dc';
+      ctx.font = 'bold 11px ui-monospace, Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(hs.heatRemaining > 0 ? `${hs.heatRemaining} HEAT` : 'EMPTY', 0, hs.r + 20);
+      ctx.restore();
+    }
+  }
+
+  function drawBranchKnots() {
+    for (const kn of level.branchKnots) {
+      ctx.save();
+      ctx.translate(kn.x, kn.y);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.arc(3, 5, kn.r + 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#3b2013';
+      ctx.beginPath();
+      const spikes = 9;
+      for (let i = 0; i < spikes * 2; i++) {
+        const a = (i * Math.PI) / spikes + 0.2;
+        const rad = i % 2 === 0 ? kn.r + 5 : kn.r - 3;
+        const sx = Math.cos(a) * rad;
+        const sy = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = kn.hitFlash > 0 ? '#ff6f56' : '#804125';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#57311d';
+      ctx.beginPath();
+      ctx.arc(0, 0, kn.r * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = kn.hitFlash > 0 ? '#ffd54f' : '#ff7744';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-kn.r * 0.4, -kn.r * 0.2);
+      ctx.lineTo(0, 2);
+      ctx.lineTo(kn.r * 0.38, -kn.r * 0.3);
+      ctx.moveTo(0, 2);
+      ctx.lineTo(kn.r * 0.15, kn.r * 0.42);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawHarmlessLeaves() {
+    const palettes = [
+      ['#2d8a5b', '#41b87a', '#7be495'],
+      ['#267d62', '#39ab85', '#6ee8b7'],
+      ['#368c48', '#52ba5e', '#8de87d'],
+    ];
+    for (const lf of level.harmlessLeaves) {
+      const sway = Math.sin(menuTime * 2.2 + lf.x * 0.03) * 3 + lf.swayFlash * 5;
+      const pal = palettes[lf.tone % palettes.length];
+      ctx.save();
+      ctx.translate(lf.x + sway, lf.y);
+      ctx.globalAlpha = 0.78;
+      const puffs = [
+        { dx: -lf.r * 0.36, dy: 4, s: 0.65, c: pal[0] },
+        { dx: lf.r * 0.36, dy: 6, s: 0.62, c: pal[0] },
+        { dx: 0, dy: -4, s: 0.78, c: pal[1] },
+        { dx: -4, dy: -10, s: 0.48, c: pal[2] },
+      ];
+      for (const p of puffs) {
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.dx, p.dy, lf.r * p.s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBonsaiTree(x, y, scale, flip) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(flip ? -scale : scale, scale);
