@@ -880,3 +880,91 @@
           h: 205,
           label: 'WEST DOJO',
           walls: [
+            { x1: 230, y1: 130, x2: 550, y2: 130 },
+            { x1: 230, y1: 130, x2: 230, y2: 335 },
+            { x1: 550, y1: 130, x2: 550, y2: 335 },
+            { x1: 230, y1: 335, x2: 350, y2: 335 },
+            { x1: 510, y1: 335, x2: 550, y2: 335 },
+          ],
+          aperture: { x1: 350, x2: 510, y: 335 },
+        },
+        {
+          id: 'c7-e',
+          x: 730,
+          y: 130,
+          w: 320,
+          h: 205,
+          label: 'EAST DOJO',
+          walls: [
+            { x1: 730, y1: 130, x2: 1050, y2: 130 },
+            { x1: 730, y1: 130, x2: 730, y2: 335 },
+            { x1: 1050, y1: 130, x2: 1050, y2: 335 },
+            { x1: 730, y1: 335, x2: 770, y2: 335 },
+            { x1: 930, y1: 335, x2: 1050, y2: 335 },
+          ],
+          aperture: { x1: 770, x2: 930, y: 335 },
+        },
+      ],
+      sensors: [
+        { id: 'S1', label: 'Cross Sensor A', x: 760, y: 555, angle: -Math.PI / 2 },
+        { id: 'S2', label: 'Cross Sensor B', x: 520, y: 555, angle: -Math.PI / 2 },
+      ],
+      heatSources: [
+        { id: 'H1', x: 335, y: 205, r: 26, capacity: 100, diverterId: 'D1' },
+        { id: 'H2', x: 945, y: 205, r: 26, capacity: 100, diverterId: 'D2' },
+      ],
+      diverters: [
+        makeCrossDiverter('D1', 390, 445, ['LEFT', 'SPLIT', 'RIGHT'], 335, 205),
+        makeCrossDiverter('D2', 890, 445, ['RIGHT', 'SPLIT', 'LEFT'], 945, 205),
+      ],
+      branchKnots: [
+        { x: 760, y: 425, r: 24 },
+        { x: 520, y: 425, r: 24 },
+        { x: 640, y: 270, r: 25 },
+        { x: 270, y: 270, r: 22 },
+        { x: 1010, y: 270, r: 22 },
+      ],
+      harmlessLeaves: [
+        { x: 640, y: 470, r: 32, tone: 1 },
+        { x: 640, y: 170, r: 38, tone: 0 },
+      ],
+      bonsaiTrees: [
+        { x: 170, y: 210, scale: 0.9, flip: false },
+        { x: 1110, y: 210, scale: 0.9, flip: true },
+        { x: 270, y: 560, scale: 0.85, flip: false },
+        { x: 1010, y: 560, scale: 0.85, flip: true },
+      ],
+    },
+
+    // LEVEL 8: Narrow Canopy Slits (Tight Corridors + 60 / 100)
+    {
+      id: 8,
+      tag: 'LEVEL 8 / 10',
+      name: 'Narrow Canopy Slits',
+      tier: 'HARD',
+      timeLimit: 85,
+      energySupply: 140,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 60,
+      rightTarget: 100,
+      autoSelectFirstSensor: true,
+      hint: 'Tight slit apertures & knot corridors! Balance 60 Left / 100 Right.',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 250, y: 410, w: 780, h: 195 },
+      ],
+      chambers: [
+        {
+          id: 'c8-w',
+          x: 230,
+          y: 125,
+          w: 330,
+          h: 215,
+          label: 'WEST SLIT',
+          walls: [
+            { x1: 230, y1: 125, x2: 560, y2: 125 },
