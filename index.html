@@ -43,3 +43,26 @@
 
         <div class="hud-card timer-card" id="hud-timer-card">
           <span class="hud-label">TIMER</span>
+          <span class="hud-timer-value" id="hud-timer">03:00</span>
+        </div>
+
+        <div class="hud-card sources-card">
+          <span class="hud-label">HEAT SOURCES</span>
+          <span class="hud-sources-value" id="hud-sources">0 / 1</span>
+        </div>
+
+        <div class="hud-card chute-card">
+          <div class="hud-card-top">
+            <span class="hud-label">RIGHT CHUTE ▶</span>
+            <span class="hud-value" id="hud-right-text">0 / 40</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill right-chute-fill" id="hud-right-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="hud-sound-btn" class="hud-btn" title="Toggle Sound">🔊 Sound ON</button>
+        <button id="hud-restart-btn" class="hud-btn" title="Restart Level (R)">↻ Restart</button>
+        <button id="hud-pause-btn" class="hud-btn primary" title="Pause Game (ESC)">⏸ Pause</button>
