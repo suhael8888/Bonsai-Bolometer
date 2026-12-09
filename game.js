@@ -2027,3 +2027,91 @@
       ctx.beginPath();
       ctx.arc(p.x + 16, p.y - 10, 12, 0.3, Math.PI * 2 - 0.25);
       ctx.lineTo(p.x + 16, p.y - 10);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawWoodenDeck() {
+    for (const d of level.decks) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+      roundRectPath(d.x + 4, d.y + 6, d.w, d.h, 14);
+      ctx.fill();
+
+      const woodGrad = ctx.createLinearGradient(d.x, d.y, d.x, d.y + d.h);
+      woodGrad.addColorStop(0, '#9c663b');
+      woodGrad.addColorStop(0.5, '#7e4f2b');
+      woodGrad.addColorStop(1, '#5e381d');
+      ctx.fillStyle = woodGrad;
+      roundRectPath(d.x, d.y, d.w, d.h, 14);
+      ctx.fill();
+
+      ctx.strokeStyle = '#3b2110';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(42, 22, 10, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let px = d.x + 28; px < d.x + d.w; px += 28) {
+        ctx.beginPath();
+        ctx.moveTo(px, d.y);
+        ctx.lineTo(px, d.y + d.h);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPolyline(pts, strokeStyle, width, glow = false) {
+    if (!pts || pts.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = width;
+    if (glow) {
+      ctx.shadowColor = strokeStyle;
+      ctx.shadowBlur = 12;
+    }
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawConduits() {
+    for (const dv of level.diverters) {
+      const hs = level.heatSources.find((h) => h.diverterId === dv.id);
+      const sourceActive = hs && hs.discovered;
+      const mode = dv.modes[dv.modeIndex];
+
+      drawPolyline(dv.sourceWaypoints, '#2e241d', 12);
+      drawPolyline(dv.sourceWaypoints, sourceActive ? '#ff9d3b' : '#57463a', 5, sourceActive);
+
+      for (const side of ['LEFT', 'RIGHT']) {
+        const pts = dv.paths[side];
+        if (!pts) continue;
+        const isActive = sourceActive && (mode === side || mode === 'SPLIT');
+        const activeColor = side === 'LEFT' ? '#ffbe55' : '#ff6f5e';
+        drawPolyline(pts, '#2a2320', 12);
+        drawPolyline(pts, isActive ? activeColor : '#51443c', isActive ? 5.5 : 4, isActive);
+
+        if (isActive) {
+          ctx.save();
+          ctx.strokeStyle = '#fff5d6';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 14]);
+          ctx.lineDashOffset = -menuTime * 48;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
