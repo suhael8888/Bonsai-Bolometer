@@ -2733,3 +2733,91 @@
     for (const dv of level.diverters) {
       if (dist(x, y, dv.x, dv.y) <= 30) {
         return { type: 'diverter', obj: dv };
+      }
+    }
+    for (const s of level.sensors) {
+      if (dist(x, y, s.x, s.y) <= 36) {
+        return { type: 'sensor', obj: s };
+      }
+    }
+    if (level.id === 1) {
+      if (dist(x, y, level.chutes.left.x, level.chutes.left.y) <= 46) {
+        return { type: 'chute', side: 'LEFT' };
+      }
+      if (dist(x, y, level.chutes.right.x, level.chutes.right.y) <= 46) {
+        return { type: 'chute', side: 'RIGHT' };
+      }
+    }
+    return null;
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (gameState !== STATES.PLAYING || !level || level.ended) return;
+    const pt = getCanvasCoords(e);
+    mouse.x = pt.x;
+    mouse.y = pt.y;
+    mouse.down = true;
+
+    const hit = findInteractiveAt(pt.x, pt.y);
+    if (hit && hit.type === 'diverter') {
+      toggleDiverter(hit.obj);
+      return;
+    }
+    if (hit && hit.type === 'chute' && level.id === 1) {
+      const dv = level.diverters[0];
+      const desired = dv.modes.indexOf(hit.side);
+      if (desired !== -1 && dv.modeIndex !== desired) {
+        dv.modeIndex = desired;
+        dv.spinAnim = 1;
+        sfx.switchValve();
+        addFloatingText(dv.x, dv.y - 26, `FLOW: ${hit.side}`, '#7df7d2');
+        updateTutorialBanner();
+      }
+      return;
+    }
+    if (hit && hit.type === 'sensor') {
+      level.selectedSensorId = hit.obj.id;
+      sfx.selectSensor();
+      isDraggingAim = true;
+      updateTutorialBanner();
+      return;
+    }
+
+    const sensor = getSelectedSensor();
+    if (sensor) {
+      isDraggingAim = true;
+      sensor.angle = Math.atan2(pt.y - sensor.y, pt.x - sensor.x);
+      sensor.aimedTouched = true;
+      updateTutorialBanner();
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    const pt = getCanvasCoords(e);
+    mouse.x = pt.x;
+    mouse.y = pt.y;
+
+    if (gameState !== STATES.PLAYING || !level) {
+      canvas.style.cursor = 'default';
+      return;
+    }
+
+    hoverTarget = findInteractiveAt(pt.x, pt.y);
+    canvas.style.cursor = hoverTarget ? 'pointer' : isDraggingAim ? 'crosshair' : 'default';
+
+    if (isDraggingAim && !level.ended) {
+      const sensor = getSelectedSensor();
+      if (sensor && dist(pt.x, pt.y, sensor.x, sensor.y) > 10) {
+        sensor.angle = Math.atan2(pt.y - sensor.y, pt.x - sensor.x);
+        sensor.aimedTouched = true;
+        updateTutorialBanner();
+      }
+    }
+  });
+
+  window.addEventListener('mouseup', () => {
+    mouse.down = false;
+    isDraggingAim = false;
+  });
+
+  canvas.addEventListener(
