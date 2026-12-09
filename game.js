@@ -2203,3 +2203,92 @@
         ctx.moveTo(ch.x, gy);
         ctx.lineTo(ch.x + ch.w, gy);
         ctx.stroke();
+      }
+
+      for (const b of level.activeBeams) {
+        const alpha = (b.life / b.maxLife) * 0.28;
+        ctx.fillStyle = `rgba(78, 240, 210, ${alpha})`;
+        ctx.beginPath();
+        ctx.moveTo(b.ox, b.oy);
+        ctx.lineTo(b.hx + Math.cos(b.angle + 0.16) * 45, b.hy + Math.sin(b.angle + 0.16) * 45);
+        ctx.lineTo(b.hx + Math.cos(b.angle - 0.16) * 45, b.hy + Math.sin(b.angle - 0.16) * 45);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.lineCap = 'round';
+      for (const w of ch.walls) {
+        ctx.strokeStyle = '#33484c';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(w.x1, w.y1);
+        ctx.lineTo(w.x2, w.y2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#60868b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(w.x1, w.y1);
+        ctx.lineTo(w.x2, w.y2);
+        ctx.stroke();
+      }
+
+      if (ch.aperture) {
+        ctx.strokeStyle = 'rgba(72, 232, 255, 0.5)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 7]);
+        ctx.beginPath();
+        ctx.moveTo(ch.aperture.x1, ch.aperture.y);
+        ctx.lineTo(ch.aperture.x2, ch.aperture.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (ch.label) {
+        ctx.fillStyle = 'rgba(155, 226, 232, 0.65)';
+        ctx.font = 'bold 11px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ch.label, ch.x + ch.w / 2, ch.y - 10);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawHeatSources() {
+    for (const hs of level.heatSources) {
+      if (!hs.discovered) continue;
+      ctx.save();
+      ctx.translate(hs.x, hs.y);
+      const pulseR = hs.r + 10 + Math.sin(menuTime * 4.5) * 3 + hs.pulse * 8;
+
+      const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, pulseR + 18);
+      aura.addColorStop(0, 'rgba(255, 230, 128, 0.95)');
+      aura.addColorStop(0.45, 'rgba(255, 130, 46, 0.65)');
+      aura.addColorStop(1, 'rgba(255, 70, 30, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR + 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = hs.heatRemaining > 0 ? '#ff9d3b' : '#58696e';
+      ctx.beginPath();
+      ctx.arc(0, 0, hs.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = hs.heatRemaining > 0 ? '#fff5c0' : '#9aaab0';
+      ctx.beginPath();
+      ctx.arc(-4, -4, hs.r * 0.34, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ratio = hs.heatRemaining / hs.capacity;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, hs.r + 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (ratio > 0) {
+        ctx.strokeStyle = '#ffd54f';
+        ctx.beginPath();
+        ctx.arc(0, 0, hs.r + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
