@@ -204,3 +204,25 @@
 
     <!-- Game Over Screen -->
     <section id="gameover-screen" class="overlay-screen hidden">
+      <div class="modal-panel compact-panel">
+        <div class="status-pill defeat-pill">CALIBRATION FAILED</div>
+        <h2>Game Over</h2>
+        <p class="panel-subtitle" id="go-reason">The timer reached zero before both chutes were energized.</p>
+
+        <div class="summary-grid">
+          <div class="summary-row"><span>Heat Sources Found</span><strong id="go-sources">0 / 2</strong></div>
+          <div class="summary-row"><span>Left Chute</span><strong id="go-left">0 / 60</strong></div>
+          <div class="summary-row"><span>Right Chute</span><strong id="go-right">0 / 60</strong></div>
+        </div>
+
+        <div class="modal-stack">
+          <button id="btn-go-retry" class="zen-btn danger-btn">↻ Try Again</button>
+          <button id="btn-go-menu" class="zen-btn">🏠 Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
