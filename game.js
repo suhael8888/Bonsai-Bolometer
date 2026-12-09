@@ -2556,3 +2556,92 @@
       ctx.strokeStyle = '#c6fff0';
       ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.restore();
+
+      const deg = Math.round((s.angle * 180) / Math.PI);
+      ctx.fillStyle = isSelected ? '#9effdf' : '#cde6dd';
+      ctx.font = 'bold 11px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isSelected ? `${s.label} (${deg}°)` : s.label, 0, 42);
+      ctx.restore();
+    }
+  }
+
+  function drawActiveBeams() {
+    for (const b of level.activeBeams) {
+      const alpha = b.life / b.maxLife;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+
+      ctx.strokeStyle = b.color;
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.lineWidth = 14;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(b.ox, b.oy);
+      ctx.lineTo(b.hx, b.hy);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.globalAlpha = alpha * 0.95;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(b.ox, b.oy);
+      ctx.lineTo(b.hx, b.hy);
+      ctx.stroke();
+
+      ctx.fillStyle = b.color;
+      ctx.globalAlpha = alpha * 0.85;
+      ctx.beginPath();
+      ctx.arc(b.hx, b.hy, 14 * (1.2 - alpha * 0.4), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawOrbsAndParticles() {
+    for (const orb of level.orbs) {
+      ctx.save();
+      ctx.shadowColor = orb.color;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = orb.color;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const p of level.particles) {
+      ctx.save();
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const ft of level.floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
+      ctx.font = 'bold 13px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function drawAmbientLeaves() {
+    for (const lf of ambientLeaves) {
+      ctx.save();
+      ctx.translate(lf.x, lf.y);
+      ctx.rotate(lf.rot);
+      ctx.fillStyle = lf.isSakura ? 'rgba(255, 168, 206, 0.65)' : 'rgba(118, 232, 166, 0.52)';
