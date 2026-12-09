@@ -1,0 +1,48 @@
+/* ============================================================================
+   BONSAI BOLOMETER — Stylesheet (10 Levels)
+   Zen Garden + Futuristic Thermal Tech UI
+   ============================================================================ */
+
+:root {
+  --bg-deep: #0b1615;
+  --panel-bg: rgba(13, 27, 26, 0.92);
+  --panel-border: rgba(102, 232, 198, 0.34);
+  --jade-bright: #4ef0b8;
+  --jade-soft: #2eb88d;
+  --cyan-glow: #45e3ff;
+  --amber-heat: #ff9d3b;
+  --coral-hot: #ff5c47;
+  --text-main: #f1f9f4;
+  --text-muted: #9bc1b3;
+  --shadow-strong: 0 18px 48px rgba(3, 10, 9, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #162b26 0%, #091312 100%);
+  color: var(--text-main);
+  font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#game-shell {
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  max-width: 1280px;
+  max-height: 720px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(96, 224, 192, 0.25);
