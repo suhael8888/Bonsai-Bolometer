@@ -1233,3 +1233,91 @@
       ],
       bonsaiTrees: [
         { x: 160, y: 200, scale: 0.85, flip: false },
+        { x: 1120, y: 200, scale: 0.85, flip: true },
+      ],
+    },
+  ];
+
+  // ==========================================================================
+  // GAME STATE
+  // ==========================================================================
+  let gameState = STATES.MENU;
+  let currentLevelIdx = 0;
+  let level = null;
+
+  const keysDown = new Set();
+  const mouse = { x: VIEW_W / 2, y: VIEW_H / 2, down: false };
+  let isDraggingAim = false;
+  let hoverTarget = null;
+  let menuTime = 0;
+
+  const ambientLeaves = Array.from({ length: 24 }, (_, i) => ({
+    x: (i * 137) % VIEW_W,
+    y: (i * 89) % VIEW_H,
+    vx: 14 + (i % 5) * 5,
+    vy: 12 + (i % 4) * 4,
+    size: 4 + (i % 4) * 1.5,
+    rot: i * 0.7,
+    rotSpeed: (i % 2 === 0 ? 1 : -1) * (0.8 + (i % 3) * 0.4),
+    isSakura: i % 3 === 0,
+  }));
+
+  // ==========================================================================
+  // GEOMETRY & RAYCASTING HELPERS
+  // ==========================================================================
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function dist(x1, y1, x2, y2) {
+    return Math.hypot(x2 - x1, y2 - y1);
+  }
+
+  function distPointToSegment(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+    const t = clamp(((px - x1) * dx + (py - y1) * dy) / lenSq, 0, 1);
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function raySegmentIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+    const sx = x2 - x1;
+    const sy = y2 - y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-7) return null;
+    const qpx = x1 - ox;
+    const qpy = y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+    if (t >= 0.5 && u >= 0 && u <= 1) {
+      return t;
+    }
+    return null;
+  }
+
+  function rayCircleIntersect(ox, oy, dx, dy, cx, cy, r) {
+    const fx = ox - cx;
+    const fy = oy - cy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return null;
+    const sqrtDisc = Math.sqrt(disc);
+    const t1 = (-b - sqrtDisc) / 2;
+    const t2 = (-b + sqrtDisc) / 2;
+    if (t1 >= 0.5) return t1;
+    if (t2 >= 0.5) return t2;
+    return null;
+  }
+
+  function castSensorRay(sensor) {
+    const dx = Math.cos(sensor.angle);
+    const dy = Math.sin(sensor.angle);
+    const ox = sensor.x;
+    const oy = sensor.y;
+
+    let minT = 1600;
+    let hitType = 'bound';
+    let hitObj = null;
