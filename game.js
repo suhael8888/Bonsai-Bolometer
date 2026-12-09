@@ -703,3 +703,92 @@
           y: 130,
           w: 345,
           h: 215,
+          label: 'EAST BAFFLE',
+          walls: [
+            { x1: 710, y1: 130, x2: 1055, y2: 130 },
+            { x1: 710, y1: 130, x2: 710, y2: 345 },
+            { x1: 1055, y1: 130, x2: 1055, y2: 345 },
+            { x1: 710, y1: 345, x2: 855, y2: 345 },
+            { x1: 1010, y1: 345, x2: 1055, y2: 345 },
+          ],
+          aperture: { x1: 855, x2: 1010, y: 345 },
+        },
+      ],
+      sensors: [
+        { id: 'S1', label: 'West Sensor', x: 465, y: 555, angle: -Math.PI / 2 },
+        { id: 'S2', label: 'East Sensor', x: 815, y: 555, angle: -Math.PI / 2 },
+      ],
+      heatSources: [
+        { id: 'H1', x: 295, y: 205, r: 25, capacity: 100, diverterId: 'D1' },
+        { id: 'H2', x: 985, y: 205, r: 25, capacity: 80, diverterId: 'D2' },
+      ],
+      diverters: [
+        makeCrossDiverter('D1', 400, 445, ['LEFT', 'SPLIT', 'RIGHT'], 295, 205),
+        makeCrossDiverter('D2', 880, 445, ['RIGHT', 'SPLIT', 'LEFT'], 985, 205),
+      ],
+      branchKnots: [
+        { x: 465, y: 425, r: 24 },
+        { x: 815, y: 425, r: 24 },
+        { x: 310, y: 380, r: 21 },
+        { x: 970, y: 380, r: 21 },
+        { x: 505, y: 225, r: 24 },
+        { x: 775, y: 225, r: 24 },
+      ],
+      harmlessLeaves: [
+        { x: 640, y: 240, r: 42, tone: 0 },
+        { x: 640, y: 475, r: 34, tone: 2 },
+      ],
+      bonsaiTrees: [
+        { x: 165, y: 210, scale: 0.9, flip: false },
+        { x: 1115, y: 210, scale: 0.9, flip: true },
+      ],
+    },
+
+    // LEVEL 6: Three-Source Koi Pavilion (3 Chambers, 3 Sensors, 3 Diverters!)
+    {
+      id: 6,
+      tag: 'LEVEL 6 / 10',
+      name: 'Koi Pavilion Triad',
+      tier: 'CHALLENGE',
+      timeLimit: 95,
+      energySupply: 150,
+      scanCost: 10,
+      harvestAmount: 20,
+      leftTarget: 80,
+      rightTarget: 80,
+      autoSelectFirstSensor: true,
+      hint: 'Three chambers & three sensors! Discover all 3 heat sources and route 80 to each chute.',
+      chutes: {
+        left: { x: 125, y: 375, label: 'LEFT CHUTE' },
+        right: { x: 1155, y: 375, label: 'RIGHT CHUTE' },
+      },
+      decks: [
+        { x: 110, y: 340, w: 1060, h: 70 },
+        { x: 225, y: 410, w: 830, h: 195 },
+      ],
+      chambers: [
+        {
+          id: 'c6-w',
+          x: 210,
+          y: 130,
+          w: 250,
+          h: 205,
+          label: 'WEST',
+          walls: [
+            { x1: 210, y1: 130, x2: 460, y2: 130 },
+            { x1: 210, y1: 130, x2: 210, y2: 335 },
+            { x1: 460, y1: 130, x2: 460, y2: 335 },
+            { x1: 210, y1: 335, x2: 250, y2: 335 },
+            { x1: 420, y1: 335, x2: 460, y2: 335 },
+          ],
+          aperture: { x1: 250, x2: 420, y: 335 },
+        },
+        {
+          id: 'c6-c',
+          x: 515,
+          y: 130,
+          w: 250,
+          h: 205,
+          label: 'CENTER',
+          walls: [
+            { x1: 515, y1: 130, x2: 765, y2: 130 },
