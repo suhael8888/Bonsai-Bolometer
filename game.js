@@ -1762,3 +1762,91 @@
 
     const eRatio = level.energySupply / level.maxEnergy;
     let stars = 1;
+    if (level.id === 1) {
+      if (eRatio >= 0.5) stars = 3;
+      else if (eRatio >= 0.25) stars = 2;
+    } else {
+      if (eRatio >= 0.35 && level.timeRemaining >= 20) stars = 3;
+      else if (eRatio >= 0.15 && level.timeRemaining >= 8) stars = 2;
+    }
+
+    progress.stars[level.id] = Math.max(progress.stars[level.id] || 0, stars);
+    if (level.id < TOTAL_LEVELS && progress.unlockedLevel < level.id + 1) {
+      progress.unlockedLevel = level.id + 1;
+    }
+    saveProgress();
+
+    const foundCount = level.heatSources.filter((h) => h.discovered).length;
+    ui.victoryStars.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    ui.vicSources.textContent = `${foundCount} / ${level.heatSources.length}`;
+    ui.vicEnergy.textContent = `${level.energySupply} / ${level.maxEnergy}`;
+    ui.vicTime.textContent = formatTime(level.timeRemaining);
+    ui.vicChutes.textContent = `${level.chutes.left.current}/${level.chutes.left.target} & ${level.chutes.right.current}/${level.chutes.right.target}`;
+
+    if (level.id < TOTAL_LEVELS) {
+      const nextDef = LEVEL_DEFS[level.id];
+      ui.victoryBadge.textContent = `LEVEL ${level.id} CLEARED`;
+      ui.victoryTitle.textContent = `${level.def.name} Complete!`;
+      ui.victorySubtitle.textContent = `Level ${nextDef.id}: ${nextDef.name} is now unlocked!`;
+      ui.btnNextLevel.textContent = `➡ Next: Level ${nextDef.id}`;
+      ui.btnNextLevel.classList.remove('hidden');
+    } else {
+      ui.victoryBadge.textContent = 'ALL 10 CHAMBERS MASTERED';
+      ui.victoryTitle.textContent = 'Grand Sanctuary Victory!';
+      ui.victorySubtitle.textContent = 'You conquered all 10 Bonsai Bolometer chambers and balanced every radiant circuit!';
+      ui.btnNextLevel.classList.add('hidden');
+    }
+
+    spawnParticles(level.chutes.left.x, level.chutes.left.y, '#ffd15c', 26, 170, 1.0);
+    spawnParticles(level.chutes.right.x, level.chutes.right.y, '#4ef0b8', 26, 170, 1.0);
+
+    setGameState(STATES.VICTORY);
+  }
+
+  function triggerGameOver(reason) {
+    if (!level || level.ended) return;
+    level.ended = true;
+    sfx.gameOver();
+
+    const foundCount = level.heatSources.filter((h) => h.discovered).length;
+    ui.goReason.textContent = reason;
+    ui.goSources.textContent = `${foundCount} / ${level.heatSources.length}`;
+    ui.goLeft.textContent = `${level.chutes.left.current} / ${level.chutes.left.target}`;
+    ui.goRight.textContent = `${level.chutes.right.current} / ${level.chutes.right.target}`;
+    setGameState(STATES.GAME_OVER);
+  }
+
+  function checkEndConditions() {
+    if (!level || level.ended) return;
+    if (isLevelWon()) {
+      triggerVictory();
+      return;
+    }
+    if (level.timeRemaining <= 0) {
+      triggerGameOver('The countdown reached zero before both output chutes were filled.');
+      return;
+    }
+    if (level.energySupply < level.scanCost && level.orbs.length === 0) {
+      triggerGameOver('Energy supply was exhausted before completing both output chutes.');
+    }
+  }
+
+  // ==========================================================================
+  // UPDATE LOOP
+  // ==========================================================================
+  function updateAmbient(dt) {
+    menuTime += dt;
+    for (const lf of ambientLeaves) {
+      lf.x += lf.vx * dt;
+      lf.y += lf.vy * dt + Math.sin(menuTime * 1.8 + lf.rot) * 8 * dt;
+      lf.rot += lf.rotSpeed * dt;
+      if (lf.x > VIEW_W + 24) lf.x = -24;
+      if (lf.y > VIEW_H + 24) {
+        lf.y = -24;
+        lf.x = (lf.x + 190) % VIEW_W;
+      }
+    }
+  }
+
+  function updatePlaying(dt) {
+    if (!level || level.ended) return;
