@@ -174,3 +174,91 @@
 
     missChamber() {
       this.tone(310, 0.12, 'sine', 0.07, 220);
+    }
+
+    victory() {
+      const chord = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      chord.forEach((n, i) => this.tone(n, 0.36, 'triangle', 0.13, null, i * 0.09));
+    }
+
+    gameOver() {
+      const notes = [330, 277.18, 220, 164.81];
+      notes.forEach((n, i) => this.tone(n, 0.28, 'sawtooth', 0.08, null, i * 0.12));
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  // ==========================================================================
+  // PERSISTENCE (LEVEL UNLOCKS & BEST STARS FOR 10 LEVELS)
+  // ==========================================================================
+  const STORAGE_KEY = 'bonsai_bolometer_save_10_v1';
+  const TOTAL_LEVELS = 10;
+  let progress = { unlockedLevel: 1, stars: {} };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.unlockedLevel === 'number') {
+          progress.unlockedLevel = Math.max(1, Math.min(TOTAL_LEVELS, parsed.unlockedLevel));
+        }
+        if (parsed && parsed.stars) {
+          for (let i = 1; i <= TOTAL_LEVELS; i++) {
+            progress.stars[i] = Number(parsed.stars[i]) || 0;
+          }
+        }
+      }
+    } catch (_) {
+      // Ignore storage failures
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (_) {
+      // Ignore storage failures
+    }
+  }
+
+  // ==========================================================================
+  // CONDUIT & CHAMBER BUILDER HELPERS
+  // ==========================================================================
+  function makeDiverter(id, x, y, modes, hx, hy) {
+    return {
+      id,
+      x,
+      y,
+      modes,
+      modeIndex: 0,
+      sourceWaypoints: [
+        { x: hx, y: hy },
+        { x: hx, y: Math.min(y - 32, hy + 155) },
+        { x, y },
+      ],
+      paths: {
+        LEFT: [
+          { x, y },
+          { x: Math.min(x, 300), y },
+          { x: 195, y: 375 },
+          { x: 125, y: 375 },
+        ],
+        RIGHT: [
+          { x, y },
+          { x: Math.max(x, 980), y },
+          { x: 1085, y: 375 },
+          { x: 1155, y: 375 },
+        ],
+      },
+    };
+  }
+
+  function makeCrossDiverter(id, x, y, modes, hx, hy) {
+    return {
+      id,
+      x,
+      y,
+      modes,
+      modeIndex: 0,
