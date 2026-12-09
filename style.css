@@ -339,3 +339,53 @@ body {
   background: linear-gradient(90deg, rgba(7, 17, 15, 0.35) 0%, rgba(7, 17, 15, 0.62) 100%);
   backdrop-filter: blur(2px);
 }
+
+.menu-panel,
+.modal-panel {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 26px 32px;
+  box-shadow: var(--shadow-strong), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  text-align: center;
+  animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.menu-panel {
+  width: min(460px, 92%);
+}
+
+.wide-panel {
+  width: min(860px, 94%);
+}
+
+.levels-panel {
+  width: min(1140px, 96%);
+  padding: 22px 26px;
+}
+
+.compact-panel {
+  width: min(440px, 92%);
+}
+
+.menu-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: var(--jade-bright);
+  background: rgba(78, 240, 184, 0.12);
+  border: 1px solid rgba(78, 240, 184, 0.35);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.game-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.98;
+  margin-bottom: 12px;
+}
+
+.title-accent {
