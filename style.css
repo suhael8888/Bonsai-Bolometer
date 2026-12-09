@@ -46,3 +46,52 @@ body {
   border-radius: 18px;
   overflow: hidden;
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(96, 224, 192, 0.25);
+  background: #0d1a18;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================================
+   HUD OVERLAY
+   ============================================================================ */
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 19, 17, 0.92) 0%, rgba(8, 19, 17, 0.55) 82%, transparent 100%);
+  z-index: 10;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-card {
+  background: rgba(14, 30, 28, 0.88);
+  border: 1px solid rgba(94, 224, 189, 0.28);
+  border-radius: 10px;
+  padding: 6px 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.level-card-hud {
