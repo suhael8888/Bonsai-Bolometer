@@ -2467,3 +2467,92 @@
     for (const s of level.sensors) {
       const isSelected = level.selectedSensorId === s.id;
       const hovered = hoverTarget && hoverTarget.type === 'sensor' && hoverTarget.obj.id === s.id;
+
+      if (isSelected) {
+        const dx = Math.cos(s.angle);
+        const dy = Math.sin(s.angle);
+        let maxT = 1200;
+        for (const ch of level.chambers) {
+          for (const w of ch.walls) {
+            const t = raySegmentIntersect(s.x, s.y, dx, dy, w.x1, w.y1, w.x2, w.y2);
+            if (t !== null && t < maxT) maxT = t;
+          }
+        }
+        for (const kn of level.branchKnots) {
+          const t = rayCircleIntersect(s.x, s.y, dx, dy, kn.x, kn.y, kn.r);
+          if (t !== null && t < maxT) maxT = t;
+        }
+        for (const hs of level.heatSources) {
+          if (hs.discovered) {
+            const t = rayCircleIntersect(s.x, s.y, dx, dy, hs.x, hs.y, hs.r);
+            if (t !== null && t < maxT) maxT = t;
+          }
+        }
+        const endX = s.x + dx * maxT;
+        const endY = s.y + dy * maxT;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(72, 232, 255, 0.42)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 8]);
+        ctx.lineDashOffset = -menuTime * 26;
+        ctx.beginPath();
+        ctx.moveTo(s.x + dx * 26, s.y + dy * 26);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(72, 232, 255, 0.7)';
+        ctx.beginPath();
+        ctx.arc(endX, endY, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+
+      if (isSelected || hovered) {
+        ctx.strokeStyle = isSelected ? '#4ef0b8' : 'rgba(130, 240, 210, 0.55)';
+        ctx.lineWidth = isSelected ? 3 : 2;
+        ctx.setLineDash(isSelected ? [8, 5] : []);
+        ctx.beginPath();
+        ctx.arc(0, 0, 34, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.fillStyle = '#283d3b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#89c2b2';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(s.angle);
+      ctx.translate(-s.recoil * 5, 0);
+
+      ctx.fillStyle = '#c89b54';
+      roundRectPath(8, -8, 22, 16, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#3b2710';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#52f0ff';
+      ctx.beginPath();
+      ctx.arc(28, 0, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const domeGrad = ctx.createLinearGradient(-14, -14, 14, 14);
+      domeGrad.addColorStop(0, isSelected ? '#4ef0b8' : '#3a9d86');
+      domeGrad.addColorStop(1, '#1a544a');
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#c6fff0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
