@@ -193,3 +193,52 @@ body {
 }
 
 .timer-card.urgent {
+  border-color: rgba(255, 92, 71, 0.85);
+  animation: pulseUrgent 0.8s infinite alternate;
+}
+
+.timer-card.urgent .hud-timer-value {
+  color: #ff6956;
+}
+
+@keyframes pulseUrgent {
+  from { box-shadow: 0 0 6px rgba(255, 92, 71, 0.3); }
+  to { box-shadow: 0 0 18px rgba(255, 92, 71, 0.85); }
+}
+
+.hud-btn {
+  border: 1px solid rgba(114, 232, 198, 0.35);
+  background: rgba(19, 41, 38, 0.9);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.hud-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(31, 66, 60, 0.96);
+  border-color: var(--jade-bright);
+}
+
+.hud-btn.primary {
+  background: linear-gradient(135deg, #1f7a63, #175447);
+  border-color: rgba(78, 240, 184, 0.65);
+}
+
+/* ============================================================================
+   TUTORIAL BANNER & BOTTOM CONTROLS BAR
+   ============================================================================ */
+.tutorial-banner {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 820px;
+  padding: 6px 16px;
