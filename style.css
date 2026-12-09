@@ -291,3 +291,51 @@ body {
   display: inline-block;
   padding: 2px 6px;
   margin: 0 2px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.scan-action-btn {
+  margin-left: 8px;
+  border: 1px solid rgba(69, 227, 255, 0.7);
+  background: linear-gradient(135deg, #1b6d7c, #164f5e);
+  color: #eaffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(69, 227, 255, 0.3);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.scan-action-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 0 18px rgba(69, 227, 255, 0.65);
+}
+
+/* ============================================================================
+   OVERLAY SCREENS
+   ============================================================================ */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: radial-gradient(circle at center, rgba(10, 24, 22, 0.42) 0%, rgba(6, 13, 12, 0.78) 100%);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  animation: fadeIn 0.22s ease;
+}
+
+.menu-screen {
+  background: linear-gradient(90deg, rgba(7, 17, 15, 0.35) 0%, rgba(7, 17, 15, 0.62) 100%);
+  backdrop-filter: blur(2px);
+}
