@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bonsai Bolometer — 2D Logic Puzzle Game (10 Levels)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Single-Screen 2D Canvas -->
+    <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+    <!-- In-Game HUD -->
+    <header id="hud" class="hud hidden" aria-hidden="true">
+      <div class="hud-group hud-left">
+        <div class="hud-card level-card-hud">
+          <span class="hud-eyebrow" id="hud-level-tag">LEVEL 1 / 10</span>
+          <span class="hud-level-title" id="hud-level-name">Beginner Bonsai Terrace</span>
+        </div>
+
+        <div class="hud-card energy-card">
