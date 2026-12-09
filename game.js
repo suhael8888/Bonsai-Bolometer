@@ -1674,3 +1674,91 @@
     if (level.energySupply < level.scanCost) {
       checkEndConditions();
       return;
+    }
+
+    level.energySupply = Math.max(0, level.energySupply - level.scanCost);
+    sensor.cooldown = 0.42;
+    sensor.recoil = 1;
+    sfx.scanBeam();
+
+    const ray = castSensorRay(sensor);
+    const beamColor = ray.hitType === 'knot' ? '#ff7056' : ray.hitType === 'heat' ? '#ffd15c' : '#45e3ff';
+
+    level.activeBeams.push({
+      ox: ray.ox,
+      oy: ray.oy,
+      hx: ray.hitX,
+      hy: ray.hitY,
+      angle: sensor.angle,
+      color: beamColor,
+      hitType: ray.hitType,
+      life: 0.62,
+      maxLife: 0.62,
+    });
+
+    for (const lf of ray.brushedLeaves) {
+      lf.swayFlash = 1;
+      spawnParticles(lf.x, lf.y, '#7bf29f', 5, 55, 0.45);
+    }
+
+    if (ray.hitType === 'heat' && ray.hitObj) {
+      const hs = ray.hitObj;
+      const firstFind = !hs.discovered;
+      hs.discovered = true;
+      hs.pulse = 1;
+      if (firstFind) {
+        hs.discoverFlash = 1;
+        sfx.discoverHeat();
+        spawnParticles(hs.x, hs.y, '#ff9d3b', 28, 175, 0.85);
+        addFloatingText(hs.x, hs.y - 36, 'HEAT SOURCE DISCOVERED!', '#ffd45e');
+      } else {
+        sfx.harvestHeat();
+        spawnParticles(hs.x, hs.y, '#ffd15c', 14, 120, 0.55);
+      }
+
+      if (hs.heatRemaining > 0) {
+        const harvest = Math.min(level.harvestAmount, hs.heatRemaining);
+        hs.heatRemaining -= harvest;
+        const dv = level.diverters.find((d) => d.id === hs.diverterId);
+        const mode = dv ? dv.modes[dv.modeIndex] : 'LEFT';
+
+        if (mode === 'SPLIT') {
+          const half = Math.floor(harvest / 2);
+          launchEnergyOrb(hs, 'LEFT', half);
+          launchEnergyOrb(hs, 'RIGHT', harvest - half);
+        } else {
+          launchEnergyOrb(hs, mode, harvest);
+        }
+      } else {
+        addFloatingText(hs.x, hs.y - 26, 'SOURCE DEPLETED', '#ff9b82');
+      }
+    } else if (ray.hitType === 'knot' && ray.hitObj) {
+      ray.hitObj.hitFlash = 1;
+      sfx.knotBlocked();
+      spawnParticles(ray.hitX, ray.hitY, '#ff6d4d', 16, 130, 0.55);
+      addFloatingText(ray.hitX, ray.hitY - 22, 'BLOCKED BY KNOT!', '#ff8570');
+    } else {
+      sfx.missChamber();
+      spawnParticles(ray.hitX, ray.hitY, '#66e6ff', 8, 70, 0.4);
+      addFloatingText(ray.hitX, ray.hitY - 18, 'NO HEAT FOUND', '#9fdff0');
+    }
+
+    updateHUD();
+    updateTutorialBanner();
+  }
+
+  function isLevelWon() {
+    if (!level) return false;
+    const allFound = level.heatSources.every((h) => h.discovered);
+    const leftOk = level.chutes.left.current >= level.chutes.left.target;
+    const rightOk = level.chutes.right.current >= level.chutes.right.target;
+    return allFound && leftOk && rightOk;
+  }
+
+  function triggerVictory() {
+    if (!level || level.ended) return;
+    level.ended = true;
+    sfx.victory();
+
+    const eRatio = level.energySupply / level.maxEnergy;
+    let stars = 1;
