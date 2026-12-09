@@ -1409,3 +1409,92 @@
         recoil: 0,
         aimedTouched: false,
       })),
+      selectedSensorId: def.autoSelectFirstSensor ? def.sensors[0].id : null,
+      heatSources: def.heatSources.map((h) => ({
+        ...h,
+        discovered: false,
+        heatRemaining: h.capacity,
+        pulse: 0,
+        discoverFlash: 0,
+      })),
+      diverters: def.diverters.map((d) => ({
+        ...d,
+        modeIndex: 0,
+        spinAnim: 0,
+      })),
+      branchKnots: def.branchKnots.map((k) => ({ ...k, hitFlash: 0 })),
+      harmlessLeaves: def.harmlessLeaves.map((l) => ({ ...l, swayFlash: 0 })),
+      bonsaiTrees: def.bonsaiTrees.map((t) => ({ ...t })),
+      activeBeams: [],
+      orbs: [],
+      particles: [],
+      floatingTexts: [],
+      elapsed: 0,
+      ended: false,
+    };
+
+    keysDown.clear();
+    isDraggingAim = false;
+    setGameState(STATES.PLAYING);
+    updateHUD();
+    updateTutorialBanner();
+  }
+
+  function setGameState(nextState) {
+    gameState = nextState;
+
+    const showHUD =
+      nextState === STATES.PLAYING ||
+      nextState === STATES.PAUSED ||
+      nextState === STATES.VICTORY ||
+      nextState === STATES.GAME_OVER;
+
+    ui.hud.classList.toggle('hidden', !showHUD);
+    ui.controlsBar.classList.toggle('hidden', nextState !== STATES.PLAYING);
+    ui.tutorialBanner.classList.toggle('hidden', nextState !== STATES.PLAYING);
+
+    ui.menuScreen.classList.toggle('hidden', nextState !== STATES.MENU);
+    ui.howtoScreen.classList.toggle('hidden', nextState !== STATES.HOW_TO);
+    ui.levelSelectScreen.classList.toggle('hidden', nextState !== STATES.LEVEL_SELECT);
+    ui.pauseScreen.classList.toggle('hidden', nextState !== STATES.PAUSED);
+    ui.victoryScreen.classList.toggle('hidden', nextState !== STATES.VICTORY);
+    ui.gameoverScreen.classList.toggle('hidden', nextState !== STATES.GAME_OVER);
+
+    if (nextState === STATES.LEVEL_SELECT) {
+      refreshLevelSelectUI();
+    }
+  }
+
+  function refreshLevelSelectUI() {
+    const starStr = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
+    const tierClass = {
+      EASY: 'easy-pill',
+      MEDIUM: 'medium-pill',
+      CHALLENGE: 'challenge-pill',
+      HARD: 'hard-pill',
+    };
+
+    ui.levelCardsGrid.innerHTML = '';
+    LEVEL_DEFS.forEach((def, idx) => {
+      const unlocked = def.id <= progress.unlockedLevel;
+      const earned = progress.stars[def.id] || 0;
+
+      const tile = document.createElement('div');
+      tile.className = `level-tile${unlocked ? '' : ' locked'}`;
+      tile.innerHTML = `
+        <div class="level-tile-header">
+          <span class="level-pill ${tierClass[def.tier] || 'easy-pill'}">LVL ${def.id} • ${def.tier}</span>
+          <span class="stars-display">${starStr(earned)}</span>
+        </div>
+        <h3>${def.name}</h3>
+        <div class="level-tile-meta">
+          🔆 ${def.sensors.length} Sensor${def.sensors.length > 1 ? 's' : ''} • ⏱ ${formatTime(def.timeLimit)}<br/>
+          ⚡ Target: ${def.leftTarget}L / ${def.rightTarget}R
+        </div>
+      `;
+
+      const btn = document.createElement('button');
+      btn.className = `zen-btn ${unlocked ? 'primary-btn' : ''}`;
+      btn.disabled = !unlocked;
+      btn.textContent = unlocked ? `Play Level ${def.id}` : '🔒 Locked';
+      btn.addEventListener('click', () => {
