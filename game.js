@@ -2909,3 +2909,91 @@
   ui.btnHowtoBack.addEventListener('click', () => {
     sfx.click();
     setGameState(STATES.MENU);
+  });
+
+  ui.btnLevelsBack.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.MENU);
+  });
+
+  ui.hudPauseBtn.addEventListener('click', () => {
+    if (gameState === STATES.PLAYING) {
+      sfx.click();
+      setGameState(STATES.PAUSED);
+    }
+  });
+
+  ui.hudRestartBtn.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(currentLevelIdx);
+  });
+
+  ui.hudScanBtn.addEventListener('click', () => {
+    activateScan();
+  });
+
+  ui.btnResume.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.PLAYING);
+  });
+
+  ui.btnPauseRestart.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(currentLevelIdx);
+  });
+
+  ui.btnPauseMenu.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.MENU);
+  });
+
+  ui.btnNextLevel.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(currentLevelIdx + 1);
+  });
+
+  ui.btnVicReplay.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(currentLevelIdx);
+  });
+
+  ui.btnVicMenu.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.MENU);
+  });
+
+  ui.btnGoRetry.addEventListener('click', () => {
+    sfx.click();
+    loadLevel(currentLevelIdx);
+  });
+
+  ui.btnGoMenu.addEventListener('click', () => {
+    sfx.click();
+    setGameState(STATES.MENU);
+  });
+
+  // ==========================================================================
+  // MAIN GAME LOOP
+  // ==========================================================================
+  let lastTimestamp = 0;
+
+  function gameLoop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    updateAmbient(dt);
+    if (gameState === STATES.PLAYING) {
+      updatePlaying(dt);
+    }
+    render();
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // Boot
+  loadProgress();
+  syncSoundButtons();
+  setGameState(STATES.MENU);
+  requestAnimationFrame(gameLoop);
+})();
